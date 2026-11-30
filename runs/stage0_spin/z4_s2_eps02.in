@@ -1,0 +1,53 @@
+&CONTROL
+  calculation = 'relax'
+  prefix = 'z4_s2_2'
+  outdir = '/home/darkenis/Programme/Nano_Simulation/runs/stage0_spin/tmp_z4_s2'
+  pseudo_dir = '/home/darkenis/Programme/Nano_Simulation/pseudo'
+  disk_io = 'none'
+  tprnfor = .true.
+  tstress = .true.
+  etot_conv_thr = 1.0e-05
+  forc_conv_thr = 3.0e-04
+  nstep = 100
+/
+&SYSTEM
+  ibrav = 0
+  nat = 8
+  ntyp = 3
+  ecutwfc = 40.0
+  ecutrho = 320.0
+  occupations = 'smearing'
+  smearing = 'mv'
+  degauss = 0.005
+  nspin = 2
+  starting_magnetization(1) = 0.5
+  starting_magnetization(2) = 0.0
+  starting_magnetization(3) = -0.5
+/
+&ELECTRONS
+  conv_thr = 1.0e-07
+  mixing_beta = 0.5
+  electron_maxstep = 150
+/
+&IONS
+  ion_dynamics = 'bfgs'
+/
+ATOMIC_SPECIES
+  C1  12.0107  C.pbe-rrkjus.UPF
+  C  12.0107  C.pbe-rrkjus.UPF
+  C2  12.0107  C.pbe-rrkjus.UPF
+CELL_PARAMETERS (angstrom)
+      2.5223616404      0.0000000000      0.0000000000
+      0.0000000000     22.1100000000      0.0000000000
+      0.0000000000      0.0000000000     10.0000000000
+ATOMIC_POSITIONS (angstrom)
+  C1       0.0000000000      7.5612284125      5.0000000000  1 1 0
+  C        1.2611808201      8.1804500729      5.0000000000  1 1 0
+  C        1.2611808201      9.6412337337      5.0000000000  1 1 0
+  C        0.0000000000     10.3377640694      5.0000000000  1 1 0
+  C        0.0000000000     11.7722357515      5.0000000000  1 1 0
+  C        1.2611808201     12.4687661920      5.0000000000  1 1 0
+  C        1.2611808201     13.9295498677      5.0000000000  1 1 0
+  C2       0.0000000000     14.5487719003      5.0000000000  1 1 0
+K_POINTS (automatic)
+  16 1 1 0 0 0

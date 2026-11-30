@@ -1,0 +1,22 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{+w}{ }\PYG{p}{\PYGZam{}}\PYG{n}{input}
+\PYG{+w}{   }\PYG{n}{title}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}C\PYGZsq{}}\PYG{p}{,}
+\PYG{+w}{   }\PYG{n}{zed}\PYG{o}{=}\PYG{l+m+mf}{6.0}\PYG{p}{,}
+\PYG{+w}{   }\PYG{n}{rel}\PYG{o}{=}\PYG{l+m+mi}{1}\PYG{p}{,}
+\PYG{+w}{   }\PYG{n}{iswitch}\PYG{o}{=}\PYG{l+m+mi}{3}\PYG{p}{,}
+\PYG{+w}{   }\PYG{n}{config}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}[He] 2s2.0 2p2.0 3d\PYGZhy{}2.0\PYGZsq{}}\PYG{p}{,}
+\PYG{+w}{   }\PYG{n}{dft}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}PBE\PYGZsq{}}\PYG{p}{,}
+\PYG{+w}{ }\PYG{o}{/}
+\PYG{+w}{ }\PYG{p}{\PYGZam{}}\PYG{n}{inputp}
+\PYG{+w}{   }\PYG{n}{lloc}\PYG{o}{=}\PYG{l+m+mi}{2}\PYG{p}{,}
+\PYG{+w}{   }\PYG{n}{pseudotype}\PYG{o}{=}\PYG{l+m+mi}{3}\PYG{p}{,}
+\PYG{+w}{   }\PYG{n}{file\PYGZus{}pseudopw}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}C.pbe\PYGZhy{}rrkjus.UPF\PYGZsq{}}\PYG{p}{,}
+\PYG{+w}{   }\PYG{n}{author}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}ADC\PYGZsq{}}\PYG{p}{,}
+\PYG{+w}{ }\PYG{o}{/}
+\PYG{l+m+mi}{5}
+\PYG{l+m+mi}{2}\PYG{n}{S}\PYG{+w}{  }\PYG{l+m+mi}{1}\PYG{+w}{  }\PYG{l+m+mi}{0}\PYG{+w}{  }\PYG{l+m+mf}{2.00}\PYG{+w}{  }\PYG{l+m+mf}{0.00}\PYG{+w}{  }\PYG{l+m+mf}{1.40}\PYG{+w}{  }\PYG{l+m+mf}{1.60}\PYG{+w}{  }
+\PYG{l+m+mi}{2}\PYG{n}{S}\PYG{+w}{  }\PYG{l+m+mi}{1}\PYG{+w}{  }\PYG{l+m+mi}{0}\PYG{+w}{  }\PYG{l+m+mf}{0.00}\PYG{+w}{  }\PYG{l+m+mf}{0.05}\PYG{+w}{  }\PYG{l+m+mf}{1.40}\PYG{+w}{  }\PYG{l+m+mf}{1.60}\PYG{+w}{  }
+\PYG{l+m+mi}{2}\PYG{n}{P}\PYG{+w}{  }\PYG{l+m+mi}{2}\PYG{+w}{  }\PYG{l+m+mi}{1}\PYG{+w}{  }\PYG{l+m+mf}{2.00}\PYG{+w}{  }\PYG{l+m+mf}{0.00}\PYG{+w}{  }\PYG{l+m+mf}{1.30}\PYG{+w}{  }\PYG{l+m+mf}{1.60}\PYG{+w}{  }
+\PYG{l+m+mi}{2}\PYG{n}{P}\PYG{+w}{  }\PYG{l+m+mi}{2}\PYG{+w}{  }\PYG{l+m+mi}{1}\PYG{+w}{  }\PYG{l+m+mf}{0.00}\PYG{+w}{  }\PYG{l+m+mf}{0.05}\PYG{+w}{  }\PYG{l+m+mf}{1.30}\PYG{+w}{  }\PYG{l+m+mf}{1.60}\PYG{+w}{  }
+\PYG{l+m+mi}{3}\PYG{n}{D}\PYG{+w}{  }\PYG{l+m+mi}{3}\PYG{+w}{  }\PYG{l+m+mi}{2}\PYG{+w}{ }\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{2.00}\PYG{+w}{  }\PYG{l+m+mf}{0.15}\PYG{+w}{  }\PYG{l+m+mf}{1.30}\PYG{+w}{  }\PYG{l+m+mf}{1.30}\PYG{+w}{  }
+\end{MintedVerbatim}

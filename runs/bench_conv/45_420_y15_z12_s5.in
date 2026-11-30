@@ -1,0 +1,45 @@
+&CONTROL
+  calculation = 'scf'
+  prefix = '45_420_y15_z12_s5'
+  outdir = '/home/darkenis/Programme/Nano_Simulation/runs/bench_conv/tmp_45_420_y15_z12_s5'
+  pseudo_dir = '/home/darkenis/Programme/Nano_Simulation/pseudo'
+  disk_io = 'none'
+  tprnfor = .true.
+  tstress = .true.
+  etot_conv_thr = 1.0e-06
+  forc_conv_thr = 1.0e-04
+  nstep = 100
+/
+&SYSTEM
+  ibrav = 0
+  nat = 8
+  ntyp = 1
+  ecutwfc = 45
+  ecutrho = 420
+  occupations = 'smearing'
+  smearing = 'mv'
+  degauss = 0.005
+  nspin = 1
+/
+&ELECTRONS
+  conv_thr = 1.0e-07
+  mixing_beta = 0.7
+  electron_maxstep = 150
+/
+ATOMIC_SPECIES
+  C  12.0107  C.pbe-rrkjus.UPF
+CELL_PARAMETERS (angstrom)
+      2.5861250608      0.0000000000      0.0000000000
+      0.0000000000     22.1100000000      0.0000000000
+      0.0000000000      0.0000000000     12.0000000000
+ATOMIC_POSITIONS (angstrom)
+  C        0.0000000000      7.5000000000      6.0000000000
+  C        1.2930625304      8.2110000000      6.0000000000
+  C        1.2930625304      9.6330000000      6.0000000000
+  C        0.0000000000     10.3440000000      6.0000000000
+  C        0.0000000000     11.7660000000      6.0000000000
+  C        1.2930625304     12.4770000000      6.0000000000
+  C        1.2930625304     13.8990000000      6.0000000000
+  C        0.0000000000     14.6100000000      6.0000000000
+K_POINTS (automatic)
+  16 1 1 0 0 0

@@ -1,0 +1,50 @@
+&CONTROL
+  calculation = 'vc-relax'
+  prefix = 'bulk'
+  outdir = '/home/darkenis/Programme/Nano_Simulation/runs/bench/tmp_bulk'
+  pseudo_dir = '/home/darkenis/Programme/Nano_Simulation/pseudo'
+  disk_io = 'none'
+  tprnfor = .true.
+  tstress = .true.
+  etot_conv_thr = 1.0e-06
+  forc_conv_thr = 1.0e-04
+  nstep = 100
+/
+&SYSTEM
+  ibrav = 0
+  nat = 4
+  ntyp = 1
+  ecutwfc = 50.0
+  ecutrho = 500.0
+  occupations = 'smearing'
+  smearing = 'mv'
+  degauss = 0.005
+  nspin = 1
+/
+&ELECTRONS
+  conv_thr = 1.0e-08
+  mixing_beta = 0.4
+  electron_maxstep = 150
+/
+&IONS
+  ion_dynamics = 'bfgs'
+/
+&CELL
+  cell_dynamics = 'bfgs'
+  press = 0.0
+  press_conv_thr = 0.1
+  cell_dofree = '2Dxy'
+/
+ATOMIC_SPECIES
+  C  12.0107  C.pbe-rrkjus.UPF
+CELL_PARAMETERS (angstrom)
+      4.2660000000      0.0000000000      0.0000000000
+      0.0000000000      2.4629762484      0.0000000000
+      0.0000000000      0.0000000000     15.0000000000
+ATOMIC_POSITIONS (angstrom)
+  C        0.0000000000      0.0000000000      7.5000000000  1 1 0
+  C        1.4220000000      0.0000000000      7.5000000000  1 1 0
+  C        2.1330000000      1.2314881242      7.5000000000  1 1 0
+  C        3.5550000000      1.2314881242      7.5000000000  1 1 0
+K_POINTS (automatic)
+  8 16 1 0 0 0

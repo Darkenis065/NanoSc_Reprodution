@@ -1,0 +1,2 @@
+\beamer@sectionintoc {1}{PHYSICAL PROBLEM CHARACTERIZATION}{3}{0}{1}
+\beamer@sectionintoc {2}{REPLICATION PROCESS AND RESULTS}{7}{0}{2}

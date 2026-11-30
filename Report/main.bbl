@@ -1,0 +1,698 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{ynt/global//global/global/global}
+    \entry{rappe1990}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=47e01a506ff26b0ebd5480d621e9199e}{%
+           family={Rappe},
+           familyi={R\bibinitperiod},
+           given={Andrew\bibnamedelima M.},
+           giveni={A\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=25716ffa95216265d4d58871c350fad9}{%
+           family={Rabe},
+           familyi={R\bibinitperiod},
+           given={Karin\bibnamedelima M.},
+           giveni={K\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=a54e5ea13c0cb48a4212aee979629c7e}{%
+           family={Kaxiras},
+           familyi={K\bibinitperiod},
+           given={Efthimios},
+           giveni={E\bibinitperiod}}}%
+        {{hash=bc2d5931b89f57220ca190721e241846}{%
+           family={Joannopoulos},
+           familyi={J\bibinitperiod},
+           given={J.\bibnamedelimi D.},
+           giveni={J\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \strng{namehash}{a53c4b565d6fbe24dac26bf0517ab8d4}
+      \strng{fullhash}{ab80832083211acaffc75e4965e8f6bf}
+      \strng{fullhashraw}{ab80832083211acaffc75e4965e8f6bf}
+      \strng{bibnamehash}{ab80832083211acaffc75e4965e8f6bf}
+      \strng{authorbibnamehash}{ab80832083211acaffc75e4965e8f6bf}
+      \strng{authornamehash}{a53c4b565d6fbe24dac26bf0517ab8d4}
+      \strng{authorfullhash}{ab80832083211acaffc75e4965e8f6bf}
+      \strng{authorfullhashraw}{ab80832083211acaffc75e4965e8f6bf}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Physical Review B}
+      \field{number}{2}
+      \field{title}{Optimized pseudopotentials}
+      \field{volume}{41}
+      \field{year}{1990}
+      \field{pages}{1227\bibrangedash 1230}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1103/PhysRevB.41.1227
+      \endverb
+    \endentry
+    \entry{perdew1996}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=49bd2640f858f16dfcddcc404b026f30}{%
+           family={Perdew},
+           familyi={P\bibinitperiod},
+           given={John\bibnamedelima P.},
+           giveni={J\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=33a535778ce96cdd2d59799deeea173d}{%
+           family={Burke},
+           familyi={B\bibinitperiod},
+           given={Kieron},
+           giveni={K\bibinitperiod}}}%
+        {{hash=ccb694b80578a814211265eb307fdcde}{%
+           family={Ernzerhof},
+           familyi={E\bibinitperiod},
+           given={Matthias},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{8c918234d2e8f80ab3a3ee1d5c8b3db5}
+      \strng{fullhash}{29da3039da81061b60722fb2fe692310}
+      \strng{fullhashraw}{29da3039da81061b60722fb2fe692310}
+      \strng{bibnamehash}{29da3039da81061b60722fb2fe692310}
+      \strng{authorbibnamehash}{29da3039da81061b60722fb2fe692310}
+      \strng{authornamehash}{8c918234d2e8f80ab3a3ee1d5c8b3db5}
+      \strng{authorfullhash}{29da3039da81061b60722fb2fe692310}
+      \strng{authorfullhashraw}{29da3039da81061b60722fb2fe692310}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Physical Review Letters}
+      \field{number}{18}
+      \field{title}{Generalized Gradient Approximation Made Simple}
+      \field{volume}{77}
+      \field{year}{1996}
+      \field{pages}{3865\bibrangedash 3868}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1103/PhysRevLett.77.3865
+      \endverb
+    \endentry
+    \entry{mounet2005}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=c11e8ad8e35ca000416abc5208ac02e9}{%
+           family={Mounet},
+           familyi={M\bibinitperiod},
+           given={Nicolas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=789148b9644893e2b07e550eec09d89c}{%
+           family={Marzari},
+           familyi={M\bibinitperiod},
+           given={Nicola},
+           giveni={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{812344dad32edbc9ce95edd8f0902f87}
+      \strng{fullhash}{812344dad32edbc9ce95edd8f0902f87}
+      \strng{fullhashraw}{812344dad32edbc9ce95edd8f0902f87}
+      \strng{bibnamehash}{812344dad32edbc9ce95edd8f0902f87}
+      \strng{authorbibnamehash}{812344dad32edbc9ce95edd8f0902f87}
+      \strng{authornamehash}{812344dad32edbc9ce95edd8f0902f87}
+      \strng{authorfullhash}{812344dad32edbc9ce95edd8f0902f87}
+      \strng{authorfullhashraw}{812344dad32edbc9ce95edd8f0902f87}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Physical Review B}
+      \field{number}{20}
+      \field{title}{First-principles determination of the structural, vibrational and thermodynamic properties of diamond, graphite, and derivatives}
+      \field{volume}{71}
+      \field{year}{2005}
+      \field{pages}{205214}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1103/PhysRevB.71.205214
+      \endverb
+    \endentry
+    \entry{liu2007}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=f366ed4d779dfffcffc0a514cf788132}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Fang},
+           giveni={F\bibinitperiod}}}%
+        {{hash=18b2cdf19e1b8bdbde9328c01ce4d9f4}{%
+           family={Ming},
+           familyi={M\bibinitperiod},
+           given={Pingbing},
+           giveni={P\bibinitperiod}}}%
+        {{hash=dadde2f83fe38bb817cb3efc30aa28cb}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Ju},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{a3d3c93fc5d3ec39176297da42b40d1b}
+      \strng{fullhash}{e90918eefdcf109f7e873a7c107a0013}
+      \strng{fullhashraw}{e90918eefdcf109f7e873a7c107a0013}
+      \strng{bibnamehash}{e90918eefdcf109f7e873a7c107a0013}
+      \strng{authorbibnamehash}{e90918eefdcf109f7e873a7c107a0013}
+      \strng{authornamehash}{a3d3c93fc5d3ec39176297da42b40d1b}
+      \strng{authorfullhash}{e90918eefdcf109f7e873a7c107a0013}
+      \strng{authorfullhashraw}{e90918eefdcf109f7e873a7c107a0013}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Physical Review B}
+      \field{number}{6}
+      \field{title}{Ab initio calculation of ideal strength and phonon instability of graphene under tension}
+      \field{volume}{76}
+      \field{year}{2007}
+      \field{pages}{064120}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1103/PhysRevB.76.064120
+      \endverb
+    \endentry
+    \entry{lee2008}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=89ae87af099fc4c5d1b90b32af948c6f}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Changgu},
+           giveni={C\bibinitperiod}}}%
+        {{hash=b406019ae63e681fad5ac6bc6a6fd88c}{%
+           family={Wei},
+           familyi={W\bibinitperiod},
+           given={Xiaoding},
+           giveni={X\bibinitperiod}}}%
+        {{hash=fb9587c5ad4b5401ad393bea7176600c}{%
+           family={Kysar},
+           familyi={K\bibinitperiod},
+           given={Jeffrey\bibnamedelima W.},
+           giveni={J\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=00c1651925040335862417178201693b}{%
+           family={Hone},
+           familyi={H\bibinitperiod},
+           given={James},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{2e33fbc2d455d340b683ef97a3a06ef5}
+      \strng{fullhash}{054a4ec2f2962b0d58cd2d26b245d68f}
+      \strng{fullhashraw}{054a4ec2f2962b0d58cd2d26b245d68f}
+      \strng{bibnamehash}{054a4ec2f2962b0d58cd2d26b245d68f}
+      \strng{authorbibnamehash}{054a4ec2f2962b0d58cd2d26b245d68f}
+      \strng{authornamehash}{2e33fbc2d455d340b683ef97a3a06ef5}
+      \strng{authorfullhash}{054a4ec2f2962b0d58cd2d26b245d68f}
+      \strng{authorfullhashraw}{054a4ec2f2962b0d58cd2d26b245d68f}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Science}
+      \field{number}{5887}
+      \field{title}{Measurement of the Elastic Properties and Intrinsic Strength of Monolayer Graphene}
+      \field{volume}{321}
+      \field{year}{2008}
+      \field{pages}{385\bibrangedash 388}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1126/science.1157996
+      \endverb
+    \endentry
+    \entry{faccio2009}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=5726f325dc7ddd851bb2b5341881729b}{%
+           family={Faccio},
+           familyi={F\bibinitperiod},
+           given={Ricardo},
+           giveni={R\bibinitperiod}}}%
+        {{hash=19098efcbfe9199328f78b2b68a52ca3}{%
+           family={Denis},
+           familyi={D\bibinitperiod},
+           given={Pablo\bibnamedelima A.},
+           giveni={P\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=4eaa49b42dc9e8aaa425158a73288f74}{%
+           family={Pardo},
+           familyi={P\bibinitperiod},
+           given={Helena},
+           giveni={H\bibinitperiod}}}%
+        {{hash=302ca2d094bcc0acd09d5c055571fab9}{%
+           family={Goyenola},
+           familyi={G\bibinitperiod},
+           given={Cecilia},
+           giveni={C\bibinitperiod}}}%
+        {{hash=8c34a2be1a474449fcc7230b37818073}{%
+           family={Mombrú},
+           familyi={M\bibinitperiod},
+           given={Álvaro\bibnamedelima W.},
+           giveni={Á\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{0ad94c71cad4314779d630dcbe522b76}
+      \strng{fullhash}{f065bb378e4b14e6262b631df72ceb67}
+      \strng{fullhashraw}{f065bb378e4b14e6262b631df72ceb67}
+      \strng{bibnamehash}{f065bb378e4b14e6262b631df72ceb67}
+      \strng{authorbibnamehash}{f065bb378e4b14e6262b631df72ceb67}
+      \strng{authornamehash}{0ad94c71cad4314779d630dcbe522b76}
+      \strng{authorfullhash}{f065bb378e4b14e6262b631df72ceb67}
+      \strng{authorfullhashraw}{f065bb378e4b14e6262b631df72ceb67}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Physics: Condensed Matter}
+      \field{number}{28}
+      \field{title}{Mechanical properties of graphene nanoribbons}
+      \field{volume}{21}
+      \field{year}{2009}
+      \field{pages}{285304}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1088/0953-8984/21/28/285304
+      \endverb
+    \endentry
+    \entry{zhao2009}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=a1563641bc9c7a4a1079914b6965e325}{%
+           family={Zhao},
+           familyi={Z\bibinitperiod},
+           given={H.},
+           giveni={H\bibinitperiod}}}%
+        {{hash=4d144a55434b99e746128021e2bef0ea}{%
+           family={Min},
+           familyi={M\bibinitperiod},
+           given={K.},
+           giveni={K\bibinitperiod}}}%
+        {{hash=27434a376730e1e6fceab8ab1bbd71af}{%
+           family={Aluru},
+           familyi={A\bibinitperiod},
+           given={N.\bibnamedelimi R.},
+           giveni={N\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+      }
+      \strng{namehash}{b0ac88130035f401a8817b27100acd95}
+      \strng{fullhash}{52e616afb6ae5963a3c217b5174bc590}
+      \strng{fullhashraw}{52e616afb6ae5963a3c217b5174bc590}
+      \strng{bibnamehash}{52e616afb6ae5963a3c217b5174bc590}
+      \strng{authorbibnamehash}{52e616afb6ae5963a3c217b5174bc590}
+      \strng{authornamehash}{b0ac88130035f401a8817b27100acd95}
+      \strng{authorfullhash}{52e616afb6ae5963a3c217b5174bc590}
+      \strng{authorfullhashraw}{52e616afb6ae5963a3c217b5174bc590}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nano Letters}
+      \field{number}{8}
+      \field{title}{Size and Chirality Dependent Elastic Properties of Graphene Nanoribbons under Uniaxial Tension}
+      \field{volume}{9}
+      \field{year}{2009}
+      \field{pages}{3012\bibrangedash 3015}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1021/nl901448z
+      \endverb
+    \endentry
+    \entry{lu2011}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=f019c1e7782ba7e024cf10d16463fcce}{%
+           family={Lu},
+           familyi={L\bibinitperiod},
+           given={Qiang},
+           giveni={Q\bibinitperiod}}}%
+        {{hash=054b420c0df050e7b7e60aeaf6c1b99c}{%
+           family={Gao},
+           familyi={G\bibinitperiod},
+           given={Wei},
+           giveni={W\bibinitperiod}}}%
+        {{hash=6914f2dac03de61fee76eecb36c759d1}{%
+           family={Huang},
+           familyi={H\bibinitperiod},
+           given={Rui},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{66a183f17feb505a05e018873320ef9b}
+      \strng{fullhash}{f907cf71397d3aefbff1470c69c2f97c}
+      \strng{fullhashraw}{f907cf71397d3aefbff1470c69c2f97c}
+      \strng{bibnamehash}{f907cf71397d3aefbff1470c69c2f97c}
+      \strng{authorbibnamehash}{f907cf71397d3aefbff1470c69c2f97c}
+      \strng{authornamehash}{66a183f17feb505a05e018873320ef9b}
+      \strng{authorfullhash}{f907cf71397d3aefbff1470c69c2f97c}
+      \strng{authorfullhashraw}{f907cf71397d3aefbff1470c69c2f97c}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Modelling and Simulation in Materials Science and Engineering}
+      \field{number}{5}
+      \field{title}{Atomistic simulation and continuum modeling of graphene nanoribbons under uniaxial tension}
+      \field{volume}{19}
+      \field{year}{2011}
+      \field{pages}{054006}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1088/0965-0393/19/5/054006
+      \endverb
+    \endentry
+    \entry{kalosakas2013}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=c85f779d8e0065ac583739d212277bbd}{%
+           family={Kalosakas},
+           familyi={K\bibinitperiod},
+           given={G.},
+           giveni={G\bibinitperiod}}}%
+        {{hash=d75f86a0f25647508b7c5485ad1b4337}{%
+           family={Lathiotakis},
+           familyi={L\bibinitperiod},
+           given={N.\bibnamedelimi N.},
+           giveni={N\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+        {{hash=a0573faf67315876296001f4314f242d}{%
+           family={Galiotis},
+           familyi={G\bibinitperiod},
+           given={C.},
+           giveni={C\bibinitperiod}}}%
+        {{hash=084538a80537f08fd0abddc9c2767a49}{%
+           family={Papagelis},
+           familyi={P\bibinitperiod},
+           given={K.},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{07e8bdd9b76051f00398f28c0dc673e5}
+      \strng{fullhash}{5a7b43c6a21959d0f13b91a01d5bc01c}
+      \strng{fullhashraw}{5a7b43c6a21959d0f13b91a01d5bc01c}
+      \strng{bibnamehash}{5a7b43c6a21959d0f13b91a01d5bc01c}
+      \strng{authorbibnamehash}{5a7b43c6a21959d0f13b91a01d5bc01c}
+      \strng{authornamehash}{07e8bdd9b76051f00398f28c0dc673e5}
+      \strng{authorfullhash}{5a7b43c6a21959d0f13b91a01d5bc01c}
+      \strng{authorfullhashraw}{5a7b43c6a21959d0f13b91a01d5bc01c}
+      \field{extraname}{1}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Applied Physics}
+      \field{number}{13}
+      \field{title}{In-plane force fields and elastic properties of graphene}
+      \field{volume}{113}
+      \field{year}{2013}
+      \field{pages}{134307}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1063/1.4798384
+      \endverb
+    \endentry
+    \entry{chu2014}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=1165a1b0305743791906bbd5db13867f}{%
+           family={Chu},
+           familyi={C\bibinitperiod},
+           given={Y.},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=fd33c52e4bd4ed560287228eb1c892bf}{%
+           family={Ragab},
+           familyi={R\bibinitperiod},
+           given={T.},
+           giveni={T\bibinitperiod}}}%
+        {{hash=88498c14dc6c62b54490f4dbce88f55c}{%
+           family={Basaran},
+           familyi={B\bibinitperiod},
+           given={C.},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{111dd73fa39ae974522c5e9d1649b4b2}
+      \strng{fullhash}{2bc660ae0ac41a911f4fc22b68510009}
+      \strng{fullhashraw}{2bc660ae0ac41a911f4fc22b68510009}
+      \strng{bibnamehash}{2bc660ae0ac41a911f4fc22b68510009}
+      \strng{authorbibnamehash}{2bc660ae0ac41a911f4fc22b68510009}
+      \strng{authornamehash}{111dd73fa39ae974522c5e9d1649b4b2}
+      \strng{authorfullhash}{2bc660ae0ac41a911f4fc22b68510009}
+      \strng{authorfullhashraw}{2bc660ae0ac41a911f4fc22b68510009}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computational Materials Science}
+      \field{title}{The size effect in mechanical properties of finite-sized graphene nanoribbon}
+      \field{volume}{81}
+      \field{year}{2014}
+      \field{pages}{269\bibrangedash 274}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1016/j.commatsci.2013.08.017
+      \endverb
+    \endentry
+    \entry{fthenakis2015}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=5b779411f725c0f393cb1ed02c3291cd}{%
+           family={Fthenakis},
+           familyi={F\bibinitperiod},
+           given={Zacharias\bibnamedelima G.},
+           giveni={Z\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
+        {{hash=2c2b59dc603439f130b0c65c75f85b7f}{%
+           family={Lathiotakis},
+           familyi={L\bibinitperiod},
+           given={Nektarios\bibnamedelima N.},
+           giveni={N\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+      }
+      \strng{namehash}{c2c75ae63b471a6d2a20c5b36ee2d796}
+      \strng{fullhash}{c2c75ae63b471a6d2a20c5b36ee2d796}
+      \strng{fullhashraw}{c2c75ae63b471a6d2a20c5b36ee2d796}
+      \strng{bibnamehash}{c2c75ae63b471a6d2a20c5b36ee2d796}
+      \strng{authorbibnamehash}{c2c75ae63b471a6d2a20c5b36ee2d796}
+      \strng{authornamehash}{c2c75ae63b471a6d2a20c5b36ee2d796}
+      \strng{authorfullhash}{c2c75ae63b471a6d2a20c5b36ee2d796}
+      \strng{authorfullhashraw}{c2c75ae63b471a6d2a20c5b36ee2d796}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Physical Chemistry Chemical Physics}
+      \field{number}{25}
+      \field{title}{Graphene allotropes under extreme uniaxial strain: an ab initio theoretical study}
+      \field{volume}{17}
+      \field{year}{2015}
+      \field{pages}{16418\bibrangedash 16427}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1039/c5cp02412a
+      \endverb
+    \endentry
+    \entry{tabarraei2015}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=65e3d9b2e758b488ee2acb19747297da}{%
+           family={Tabarraei},
+           familyi={T\bibinitperiod},
+           given={Alireza},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a284b5902a061d40a371f245fd0e1b8f}{%
+           family={Shadalou},
+           familyi={S\bibinitperiod},
+           given={Sina},
+           giveni={S\bibinitperiod}}}%
+        {{hash=20c3b851c0346e6f7fc31bbc692c088d}{%
+           family={Song},
+           familyi={S\bibinitperiod},
+           given={Jeong-Hoon},
+           giveni={J\bibinithyphendelim H\bibinitperiod}}}%
+      }
+      \strng{namehash}{b744188cb910eaa7e55a2ef9686e29b1}
+      \strng{fullhash}{62ada8f34576dd43a3631d82e55651ed}
+      \strng{fullhashraw}{62ada8f34576dd43a3631d82e55651ed}
+      \strng{bibnamehash}{62ada8f34576dd43a3631d82e55651ed}
+      \strng{authorbibnamehash}{62ada8f34576dd43a3631d82e55651ed}
+      \strng{authornamehash}{b744188cb910eaa7e55a2ef9686e29b1}
+      \strng{authorfullhash}{62ada8f34576dd43a3631d82e55651ed}
+      \strng{authorfullhashraw}{62ada8f34576dd43a3631d82e55651ed}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computational Materials Science}
+      \field{title}{Mechanical properties of graphene nanoribbons with disordered edges}
+      \field{volume}{96}
+      \field{year}{2015}
+      \field{pages}{10\bibrangedash 19}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1016/j.commatsci.2014.08.001
+      \endverb
+    \endentry
+    \entry{damasceno2019}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=6ecad28f1f70f64c570e7f44af86a59e}{%
+           family={Damasceno},
+           familyi={D\bibinitperiod},
+           given={Diego\bibnamedelima A.},
+           giveni={D\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=e4aa06b35148d13e362e7929f059a03f}{%
+           family={Mesquita},
+           familyi={M\bibinitperiod},
+           given={Euclides},
+           giveni={E\bibinitperiod}}}%
+        {{hash=9c3c96b1bda9b13226951ae7228e69f6}{%
+           family={Rajapakse},
+           familyi={R\bibinitperiod},
+           given={R.\bibnamedelimi K.\bibnamedelimi N.\bibnamedelimi D.},
+           giveni={R\bibinitperiod\bibinitdelim K\bibinitperiod\bibinitdelim N\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=346cdcfa3c14aa1f3418737db0c545f8}{%
+           family={Pavanello},
+           familyi={P\bibinitperiod},
+           given={Renato},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{f04b401428e842416c0ca546075a29e9}
+      \strng{fullhash}{810d7315d94aba1c171a283ce8230b1d}
+      \strng{fullhashraw}{810d7315d94aba1c171a283ce8230b1d}
+      \strng{bibnamehash}{810d7315d94aba1c171a283ce8230b1d}
+      \strng{authorbibnamehash}{810d7315d94aba1c171a283ce8230b1d}
+      \strng{authornamehash}{f04b401428e842416c0ca546075a29e9}
+      \strng{authorfullhash}{810d7315d94aba1c171a283ce8230b1d}
+      \strng{authorfullhashraw}{810d7315d94aba1c171a283ce8230b1d}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{International Journal of Mechanics and Materials in Design}
+      \field{title}{Atomic-scale finite element modelling of mechanical behaviour of graphene nanoribbons}
+      \field{volume}{15}
+      \field{year}{2019}
+      \field{pages}{145\bibrangedash 157}
+      \range{pages}{13}
+      \verb{doi}
+      \verb 10.1007/s10999-018-9403-z
+      \endverb
+    \endentry
+    \entry{giannozzi2020}{article}{}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{10}{}{%
+        {{hash=8fae933de2a36ed232c2e8f5060cb659}{%
+           family={Giannozzi},
+           familyi={G\bibinitperiod},
+           given={Paolo},
+           giveni={P\bibinitperiod}}}%
+        {{hash=6e2d11ae8a5e72f10dfb7b47bc3d42b1}{%
+           family={Baseggio},
+           familyi={B\bibinitperiod},
+           given={Oscar},
+           giveni={O\bibinitperiod}}}%
+        {{hash=a5f0b725d070842049753267256206b6}{%
+           family={Bonfà},
+           familyi={B\bibinitperiod},
+           given={Pietro},
+           giveni={P\bibinitperiod}}}%
+        {{hash=6b1b62b557a181f03258fed86ec06a04}{%
+           family={Brunato},
+           familyi={B\bibinitperiod},
+           given={Davide},
+           giveni={D\bibinitperiod}}}%
+        {{hash=5e1c0fa125a4b92f955ca3a5852af38f}{%
+           family={Car},
+           familyi={C\bibinitperiod},
+           given={Roberto},
+           giveni={R\bibinitperiod}}}%
+        {{hash=af96711ecf4ee89b070e1c0eb37aeb8c}{%
+           family={Carnimeo},
+           familyi={C\bibinitperiod},
+           given={Ivan},
+           giveni={I\bibinitperiod}}}%
+        {{hash=0d8c829c314f7f50fab4457fd4a5b159}{%
+           family={Cavazzoni},
+           familyi={C\bibinitperiod},
+           given={Carlo},
+           giveni={C\bibinitperiod}}}%
+        {{hash=22a2bf98011b815b1cbbe2f06fae4ce3}{%
+           family={Gironcoli},
+           familyi={G\bibinitperiod},
+           given={Stefano},
+           giveni={S\bibinitperiod},
+           prefix={de},
+           prefixi={d\bibinitperiod}}}%
+        {{hash=eba20b46969be6fe9051d72a54c59f8d}{%
+           family={Delugas},
+           familyi={D\bibinitperiod},
+           given={Pietro},
+           giveni={P\bibinitperiod}}}%
+        {{hash=bed4b8a25058bbaf5f8e30d72e9778f3}{%
+           family={Ferrari\bibnamedelima Ruffino},
+           familyi={F\bibinitperiod\bibinitdelim R\bibinitperiod},
+           given={Fabrizio},
+           giveni={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{78fcc0f646ec262b035bee7bb61118ce}
+      \strng{fullhash}{904ab3abf08b357e11ec2494a4382906}
+      \strng{fullhashraw}{904ab3abf08b357e11ec2494a4382906}
+      \strng{bibnamehash}{78fcc0f646ec262b035bee7bb61118ce}
+      \strng{authorbibnamehash}{78fcc0f646ec262b035bee7bb61118ce}
+      \strng{authornamehash}{78fcc0f646ec262b035bee7bb61118ce}
+      \strng{authorfullhash}{904ab3abf08b357e11ec2494a4382906}
+      \strng{authorfullhashraw}{904ab3abf08b357e11ec2494a4382906}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{The Journal of Chemical Physics}
+      \field{number}{15}
+      \field{title}{Quantum {ESPRESSO} toward the exascale}
+      \field{volume}{152}
+      \field{year}{2020}
+      \field{pages}{154105}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1063/5.0005082
+      \endverb
+    \endentry
+    \entry{kalosakas2021}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=32da9ed9aad9b0fd3adf682fd828611d}{%
+           family={Kalosakas},
+           familyi={K\bibinitperiod},
+           given={George},
+           giveni={G\bibinitperiod}}}%
+        {{hash=2c2b59dc603439f130b0c65c75f85b7f}{%
+           family={Lathiotakis},
+           familyi={L\bibinitperiod},
+           given={Nektarios\bibnamedelima N.},
+           giveni={N\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+        {{hash=c29b285cae1ed72f13bf30ab0d8e11b9}{%
+           family={Papagelis},
+           familyi={P\bibinitperiod},
+           given={Konstantinos},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{35fcf3aa001e4ec2a89c2f90a20cc454}
+      \strng{fullhash}{6d2cd4b077a955a454cb903ad531e7df}
+      \strng{fullhashraw}{6d2cd4b077a955a454cb903ad531e7df}
+      \strng{bibnamehash}{6d2cd4b077a955a454cb903ad531e7df}
+      \strng{authorbibnamehash}{6d2cd4b077a955a454cb903ad531e7df}
+      \strng{authornamehash}{35fcf3aa001e4ec2a89c2f90a20cc454}
+      \strng{authorfullhash}{6d2cd4b077a955a454cb903ad531e7df}
+      \strng{authorfullhashraw}{6d2cd4b077a955a454cb903ad531e7df}
+      \field{extraname}{2}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Materials}
+      \field{number}{17}
+      \field{title}{Width Dependent Elastic Properties of Graphene Nanoribbons}
+      \field{volume}{14}
+      \field{year}{2021}
+      \field{pages}{5042}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.3390/ma14175042
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

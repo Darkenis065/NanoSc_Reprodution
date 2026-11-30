@@ -1,0 +1,65 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{c+ch}{\PYGZsh{}!/usr/bin/env python3}
+\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Benchmark MPI/OMP/nk parallelization and cutoff convergence on bulk graphene and 4\PYGZhy{}ZGNR.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{os}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{subprocess}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{time}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{pathlib}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{Path}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{gnr\PYGZus{}tools}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{make\PYGZus{}zgnr}\PYG{p}{,} \PYG{n}{write\PYGZus{}pw\PYGZus{}input}\PYG{p}{,} \PYG{n}{parse\PYGZus{}pw\PYGZus{}output}
+
+\PYG{n}{PWX} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/home/darkenis/Programme/QuantumEspresso/bin/pw.x}\PYG{l+s+s2}{\PYGZdq{}}
+\PYG{n}{BASE} \PYG{o}{=} \PYG{n}{Path}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/home/darkenis/Programme/Nano\PYGZus{}Simulation/runs/bench\PYGZus{}speed}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+\PYG{n}{BASE}\PYG{o}{.}\PYG{n}{mkdir}\PYG{p}{(}\PYG{n}{parents}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{,} \PYG{n}{exist\PYGZus{}ok}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{)}
+
+
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{run\PYGZus{}case}\PYG{p}{(}\PYG{n}{label}\PYG{p}{,} \PYG{n}{ecutwfc}\PYG{p}{,} \PYG{n}{ecutrho}\PYG{p}{,} \PYG{n}{lz}\PYG{p}{,} \PYG{n}{np\PYGZus{}mpi}\PYG{p}{,} \PYG{n}{nk}\PYG{p}{,} \PYG{n}{omp}\PYG{p}{)}\PYG{p}{:}
+    \PYG{n}{cell}\PYG{p}{,} \PYG{n}{coords} \PYG{o}{=} \PYG{n}{make\PYGZus{}zgnr}\PYG{p}{(}\PYG{l+m+mi}{4}\PYG{p}{,} \PYG{n}{lz}\PYG{o}{=}\PYG{n}{lz}\PYG{p}{)}
+    \PYG{n}{inp} \PYG{o}{=} \PYG{n}{BASE} \PYG{o}{/} \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{label}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{.in}\PYG{l+s+s2}{\PYGZdq{}}
+    \PYG{n}{out} \PYG{o}{=} \PYG{n}{BASE} \PYG{o}{/} \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{label}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{.out}\PYG{l+s+s2}{\PYGZdq{}}
+    \PYG{n}{write\PYGZus{}pw\PYGZus{}input}\PYG{p}{(}
+        \PYG{n}{inp}\PYG{p}{,}
+        \PYG{n}{calculation}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{scf}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{n}{prefix}\PYG{o}{=}\PYG{n}{label}\PYG{p}{,}
+        \PYG{n}{outdir}\PYG{o}{=}\PYG{n+nb}{str}\PYG{p}{(}\PYG{n}{BASE} \PYG{o}{/} \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{tmp\PYGZus{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{label}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}\PYG{p}{,}
+        \PYG{n}{cell}\PYG{o}{=}\PYG{n}{cell}\PYG{p}{,}
+        \PYG{n}{coords}\PYG{o}{=}\PYG{n}{coords}\PYG{p}{,}
+        \PYG{n}{kpts}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{16}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}\PYG{p}{,}
+        \PYG{n}{ecutwfc}\PYG{o}{=}\PYG{n}{ecutwfc}\PYG{p}{,}
+        \PYG{n}{ecutrho}\PYG{o}{=}\PYG{n}{ecutrho}\PYG{p}{,}
+        \PYG{n}{degauss}\PYG{o}{=}\PYG{l+m+mf}{0.005}\PYG{p}{,}
+        \PYG{n}{conv\PYGZus{}thr}\PYG{o}{=}\PYG{l+m+mf}{1.0e\PYGZhy{}7}\PYG{p}{,}
+        \PYG{n}{mixing\PYGZus{}beta}\PYG{o}{=}\PYG{l+m+mf}{0.7}\PYG{p}{,}
+    \PYG{p}{)}
+    \PYG{n}{env} \PYG{o}{=} \PYG{n}{os}\PYG{o}{.}\PYG{n}{environ}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{(}\PYG{p}{)}
+    \PYG{n}{env}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{OMP\PYGZus{}NUM\PYGZus{}THREADS}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n+nb}{str}\PYG{p}{(}\PYG{n}{omp}\PYG{p}{)}
+    \PYG{n}{env}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{OPENBLAS\PYGZus{}NUM\PYGZus{}THREADS}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{1}\PYG{l+s+s2}{\PYGZdq{}}
+    \PYG{n}{cmd} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{mpirun}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZhy{}np}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n+nb}{str}\PYG{p}{(}\PYG{n}{np\PYGZus{}mpi}\PYG{p}{)}\PYG{p}{,} \PYG{n}{PWX}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZhy{}nk}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n+nb}{str}\PYG{p}{(}\PYG{n}{nk}\PYG{p}{)}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZhy{}in}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n+nb}{str}\PYG{p}{(}\PYG{n}{inp}\PYG{p}{)}\PYG{p}{]}
+    \PYG{n}{t0} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{(}\PYG{p}{)}
+    \PYG{k}{with} \PYG{n+nb}{open}\PYG{p}{(}\PYG{n}{out}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{w}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)} \PYG{k}{as} \PYG{n}{f}\PYG{p}{:}
+        \PYG{n}{proc} \PYG{o}{=} \PYG{n}{subprocess}\PYG{o}{.}\PYG{n}{run}\PYG{p}{(}\PYG{n}{cmd}\PYG{p}{,} \PYG{n}{stdout}\PYG{o}{=}\PYG{n}{f}\PYG{p}{,} \PYG{n}{stderr}\PYG{o}{=}\PYG{n}{subprocess}\PYG{o}{.}\PYG{n}{STDOUT}\PYG{p}{,} \PYG{n}{env}\PYG{o}{=}\PYG{n}{env}\PYG{p}{)}
+    \PYG{n}{dt} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{(}\PYG{p}{)} \PYG{o}{\PYGZhy{}} \PYG{n}{t0}
+    \PYG{n}{res} \PYG{o}{=} \PYG{n}{parse\PYGZus{}pw\PYGZus{}output}\PYG{p}{(}\PYG{n}{out}\PYG{p}{)}
+    \PYG{c+c1}{\PYGZsh{} get stress xx}
+    \PYG{n}{sxx} \PYG{o}{=} \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{stress\PYGZus{}kbar}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{]} \PYG{k}{if} \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{stress\PYGZus{}kbar}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o+ow}{is} \PYG{o+ow}{not} \PYG{k+kc}{None} \PYG{k}{else} \PYG{n+nb}{float}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{nan}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{c+c1}{\PYGZsh{} get RAM line}
+    \PYG{n}{ram} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZdq{}}
+    \PYG{k}{for} \PYG{n}{line} \PYG{o+ow}{in} \PYG{n}{out}\PYG{o}{.}\PYG{n}{read\PYGZus{}text}\PYG{p}{(}\PYG{p}{)}\PYG{o}{.}\PYG{n}{splitlines}\PYG{p}{(}\PYG{p}{)}\PYG{p}{:}
+        \PYG{k}{if} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{Estimated total dynamical RAM}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{line}\PYG{p}{:}
+            \PYG{n}{ram} \PYG{o}{=} \PYG{n}{line}\PYG{o}{.}\PYG{n}{strip}\PYG{p}{(}\PYG{p}{)}
+    \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{label}\PYG{l+s+si}{:}\PYG{l+s+s2}{22s}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{: wall=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{dt}\PYG{l+s+si}{:}\PYG{l+s+s2}{5.1f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{s E=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{res}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+s1}{energy\PYGZus{}ev}\PYG{l+s+s1}{\PYGZsq{}}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{12.5f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ eV sxx=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{sxx}\PYG{l+s+si}{:}\PYG{l+s+s2}{7.2f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ kbar | }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{ram}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+
+\PYG{k}{if} \PYG{n+nv+vm}{\PYGZus{}\PYGZus{}name\PYGZus{}\PYGZus{}} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZus{}\PYGZus{}main\PYGZus{}\PYGZus{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:}
+    \PYG{c+c1}{\PYGZsh{} 1. Parallelism comparison at 50/500, lz=15}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{p\PYGZus{}np8\PYGZus{}nk1\PYGZus{}o1}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{50}\PYG{p}{,} \PYG{l+m+mi}{500}\PYG{p}{,} \PYG{l+m+mf}{15.0}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{p\PYGZus{}np8\PYGZus{}nk2\PYGZus{}o1}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{50}\PYG{p}{,} \PYG{l+m+mi}{500}\PYG{p}{,} \PYG{l+m+mf}{15.0}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{p\PYGZus{}np4\PYGZus{}nk1\PYGZus{}o2}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{50}\PYG{p}{,} \PYG{l+m+mi}{500}\PYG{p}{,} \PYG{l+m+mf}{15.0}\PYG{p}{,} \PYG{l+m+mi}{4}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{p\PYGZus{}np4\PYGZus{}nk2\PYGZus{}o2}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{50}\PYG{p}{,} \PYG{l+m+mi}{500}\PYG{p}{,} \PYG{l+m+mf}{15.0}\PYG{p}{,} \PYG{l+m+mi}{4}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{)}
+    \PYG{c+c1}{\PYGZsh{} 2. Cutoff \PYGZam{} lz convergence at best parallel config (np8\PYGZus{}nk2\PYGZus{}o1)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{c\PYGZus{}50\PYGZus{}420\PYGZus{}lz15}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{50}\PYG{p}{,} \PYG{l+m+mi}{420}\PYG{p}{,} \PYG{l+m+mf}{15.0}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{c\PYGZus{}40\PYGZus{}400\PYGZus{}lz15}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{40}\PYG{p}{,} \PYG{l+m+mi}{400}\PYG{p}{,} \PYG{l+m+mf}{15.0}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{c\PYGZus{}40\PYGZus{}320\PYGZus{}lz15}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{40}\PYG{p}{,} \PYG{l+m+mi}{320}\PYG{p}{,} \PYG{l+m+mf}{15.0}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{c\PYGZus{}35\PYGZus{}320\PYGZus{}lz12}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{35}\PYG{p}{,} \PYG{l+m+mi}{320}\PYG{p}{,} \PYG{l+m+mf}{12.0}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{c\PYGZus{}40\PYGZus{}360\PYGZus{}lz12}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{40}\PYG{p}{,} \PYG{l+m+mi}{360}\PYG{p}{,} \PYG{l+m+mf}{12.0}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{run\PYGZus{}case}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{c\PYGZus{}50\PYGZus{}500\PYGZus{}lz12}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+m+mi}{50}\PYG{p}{,} \PYG{l+m+mi}{500}\PYG{p}{,} \PYG{l+m+mf}{12.0}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+\end{MintedVerbatim}

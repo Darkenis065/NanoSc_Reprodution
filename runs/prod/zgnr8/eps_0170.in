@@ -1,0 +1,58 @@
+&CONTROL
+  calculation = 'relax'
+  prefix = 'zgnr8_eps_0170'
+  outdir = '/home/darkenis/Programme/Nano_Simulation/runs/prod/zgnr8/tmp'
+  pseudo_dir = '/home/darkenis/Programme/Nano_Simulation/pseudo'
+  disk_io = 'none'
+  tprnfor = .true.
+  tstress = .true.
+  etot_conv_thr = 5.0e-05
+  forc_conv_thr = 8.0e-04
+  nstep = 50
+/
+&SYSTEM
+  ibrav = 0
+  nat = 16
+  ntyp = 1
+  ecutwfc = 40.0
+  ecutrho = 420.0
+  occupations = 'smearing'
+  smearing = 'mv'
+  degauss = 0.005
+  nspin = 1
+/
+&ELECTRONS
+  conv_thr = 1.0e-07
+  mixing_beta = 0.3
+  electron_maxstep = 180
+/
+&IONS
+  ion_dynamics = 'bfgs'
+  pot_extrapolation = 'second_order'
+  wfc_extrapolation = 'second_order'
+/
+ATOMIC_SPECIES
+  C  12.0107  C.pbe-rrkjus.UPF
+CELL_PARAMETERS (angstrom)
+      2.8898439886      0.0000000000      0.0000000000
+      0.0000000000     30.6310000000      0.0000000000
+      0.0000000000      0.0000000000     10.0000000000
+ATOMIC_POSITIONS (angstrom)
+  C        0.0000000000      7.7359808150      5.0000000000  1 1 0
+  C        1.4449219945      8.2611957098      5.0000000000  1 1 0
+  C        1.4449219945      9.7300137279      5.0000000000  1 1 0
+  C        0.0000000000     10.4142020624      5.0000000000  1 1 0
+  C        0.0000000000     11.8281866968      5.0000000000  1 1 0
+  C        1.4449219945     12.5145382118      5.0000000000  1 1 0
+  C        1.4449219945     13.9235502724      5.0000000000  1 1 0
+  C        0.0000000000     14.6114726890      5.0000000000  1 1 0
+  C        0.0000000000     16.0195273110      5.0000000000  1 1 0
+  C        1.4449219945     16.7074497276      5.0000000000  1 1 0
+  C        1.4449219945     18.1164617882      5.0000000000  1 1 0
+  C        0.0000000000     18.8028133032      5.0000000000  1 1 0
+  C        0.0000000000     20.2167979376      5.0000000000  1 1 0
+  C        1.4449219945     20.9009862721      5.0000000000  1 1 0
+  C        1.4449219945     22.3698042902      5.0000000000  1 1 0
+  C        0.0000000000     22.8950191850      5.0000000000  1 1 0
+K_POINTS (automatic)
+  16 1 1 0 0 0

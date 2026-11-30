@@ -1,0 +1,54 @@
+&CONTROL
+  calculation = 'relax'
+  prefix = 'zgnr6_eps_0170'
+  outdir = '/home/darkenis/Programme/Nano_Simulation/runs/prod/zgnr6/tmp'
+  pseudo_dir = '/home/darkenis/Programme/Nano_Simulation/pseudo'
+  disk_io = 'none'
+  tprnfor = .true.
+  tstress = .true.
+  etot_conv_thr = 5.0e-05
+  forc_conv_thr = 8.0e-04
+  nstep = 50
+/
+&SYSTEM
+  ibrav = 0
+  nat = 12
+  ntyp = 1
+  ecutwfc = 40.0
+  ecutrho = 420.0
+  occupations = 'smearing'
+  smearing = 'mv'
+  degauss = 0.005
+  nspin = 1
+/
+&ELECTRONS
+  conv_thr = 1.0e-07
+  mixing_beta = 0.3
+  electron_maxstep = 180
+/
+&IONS
+  ion_dynamics = 'bfgs'
+  pot_extrapolation = 'second_order'
+  wfc_extrapolation = 'second_order'
+/
+ATOMIC_SPECIES
+  C  12.0107  C.pbe-rrkjus.UPF
+CELL_PARAMETERS (angstrom)
+      2.8940994307      0.0000000000      0.0000000000
+      0.0000000000     26.3680000000      0.0000000000
+      0.0000000000      0.0000000000     10.0000000000
+ATOMIC_POSITIONS (angstrom)
+  C        0.0000000000      7.7072236424      5.0000000000  1 1 0
+  C        1.4470497154      8.2277020449      5.0000000000  1 1 0
+  C        1.4470497154      9.6964400492      5.0000000000  1 1 0
+  C        0.0000000000     10.3799775264      5.0000000000  1 1 0
+  C        0.0000000000     11.7947382347      5.0000000000  1 1 0
+  C        1.4470497154     12.4783218511      5.0000000000  1 1 0
+  C        1.4470497154     13.8896781489      5.0000000000  1 1 0
+  C        0.0000000000     14.5732617653      5.0000000000  1 1 0
+  C        0.0000000000     15.9880224736      5.0000000000  1 1 0
+  C        1.4470497154     16.6715599508      5.0000000000  1 1 0
+  C        1.4470497154     18.1402979551      5.0000000000  1 1 0
+  C        0.0000000000     18.6607763576      5.0000000000  1 1 0
+K_POINTS (automatic)
+  16 1 1 0 0 0

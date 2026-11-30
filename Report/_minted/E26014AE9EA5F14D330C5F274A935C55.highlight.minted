@@ -1,0 +1,341 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{c+ch}{\PYGZsh{}!/usr/bin/env python3}
+\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+\PYG{l+s+sd}{Geometry generation, Quantum ESPRESSO input creation, and output parsing utilities}
+\PYG{l+s+sd}{for replicating Kalosakas, Lathiotakis \PYGZam{} Papagelis (Materials 2021, 14, 5042):}
+\PYG{l+s+sd}{\PYGZdq{}Width Dependent Elastic Properties of Graphene Nanoribbons\PYGZdq{}.}
+\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{math}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{os}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{re}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{pathlib}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{Path}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{typing}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{Dict}\PYG{p}{,} \PYG{n}{List}\PYG{p}{,} \PYG{n}{Optional}\PYG{p}{,} \PYG{n}{Tuple}
+
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{numpy}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{np}
+
+\PYG{c+c1}{\PYGZsh{} Physical constants}
+\PYG{n}{RY\PYGZus{}TO\PYGZus{}EV} \PYG{o}{=} \PYG{l+m+mf}{13.605693122994}
+\PYG{n}{BOHR\PYGZus{}TO\PYGZus{}ANG} \PYG{o}{=} \PYG{l+m+mf}{0.529177210903}
+\PYG{n}{EV\PYGZus{}PER\PYGZus{}ANG2\PYGZus{}TO\PYGZus{}N\PYGZus{}PER\PYGZus{}M} \PYG{o}{=} \PYG{l+m+mf}{16.02176634}  \PYG{c+c1}{\PYGZsh{} 1 eV/A\PYGZca{}2 = 16.02176634 N/m}
+\PYG{n}{KBAR\PYGZus{}TO\PYGZus{}EV\PYGZus{}PER\PYGZus{}ANG3} \PYG{o}{=} \PYG{l+m+mf}{1.0} \PYG{o}{/} \PYG{l+m+mf}{1602.176634}  \PYG{c+c1}{\PYGZsh{} 1 eV/A\PYGZca{}3 = 1602.176634 kbar}
+
+\PYG{n}{PSEUDO\PYGZus{}DIR} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/home/darkenis/Programme/Nano\PYGZus{}Simulation/pseudo}\PYG{l+s+s2}{\PYGZdq{}}
+\PYG{n}{PSEUDO\PYGZus{}FILE} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{C.pbe\PYGZhy{}rrkjus.UPF}\PYG{l+s+s2}{\PYGZdq{}}
+\PYG{n}{C\PYGZus{}MASS} \PYG{o}{=} \PYG{l+m+mf}{12.0107}
+
+
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{make\PYGZus{}bulk\PYGZus{}graphene}\PYG{p}{(}\PYG{n}{r0}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{1.422}\PYG{p}{,} \PYG{n}{lz}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{15.0}\PYG{p}{)} \PYG{o}{\PYGZhy{}}\PYG{o}{\PYGZgt{}} \PYG{n}{Tuple}\PYG{p}{[}\PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{,} \PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{]}\PYG{p}{:}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+\PYG{l+s+sd}{    4\PYGZhy{}atom rectangular unit cell of bulk graphene.}
+\PYG{l+s+sd}{    x: armchair direction (ax = 3 * r0)}
+\PYG{l+s+sd}{    y: zigzag direction   (ay = sqrt(3) * r0)}
+\PYG{l+s+sd}{    z: vacuum             (lz)}
+\PYG{l+s+sd}{    Returns (cell\PYGZus{}ang [3x3], coords\PYGZus{}ang [4x3]).}
+\PYG{l+s+sd}{    \PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{ax} \PYG{o}{=} \PYG{l+m+mf}{3.0} \PYG{o}{*} \PYG{n}{r0}
+    \PYG{n}{ay} \PYG{o}{=} \PYG{n}{math}\PYG{o}{.}\PYG{n}{sqrt}\PYG{p}{(}\PYG{l+m+mf}{3.0}\PYG{p}{)} \PYG{o}{*} \PYG{n}{r0}
+    \PYG{n}{cell} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{diag}\PYG{p}{(}\PYG{p}{[}\PYG{n}{ax}\PYG{p}{,} \PYG{n}{ay}\PYG{p}{,} \PYG{n}{lz}\PYG{p}{]}\PYG{p}{)}
+    \PYG{n}{frac} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{array}\PYG{p}{(}\PYG{p}{[}
+        \PYG{p}{[}\PYG{l+m+mf}{0.0}\PYG{p}{,}       \PYG{l+m+mf}{0.0}\PYG{p}{,} \PYG{l+m+mf}{0.5}\PYG{p}{]}\PYG{p}{,}
+        \PYG{p}{[}\PYG{l+m+mf}{1.0} \PYG{o}{/} \PYG{l+m+mf}{3.0}\PYG{p}{,} \PYG{l+m+mf}{0.0}\PYG{p}{,} \PYG{l+m+mf}{0.5}\PYG{p}{]}\PYG{p}{,}
+        \PYG{p}{[}\PYG{l+m+mf}{0.5}\PYG{p}{,}       \PYG{l+m+mf}{0.5}\PYG{p}{,} \PYG{l+m+mf}{0.5}\PYG{p}{]}\PYG{p}{,}
+        \PYG{p}{[}\PYG{l+m+mf}{5.0} \PYG{o}{/} \PYG{l+m+mf}{6.0}\PYG{p}{,} \PYG{l+m+mf}{0.5}\PYG{p}{,} \PYG{l+m+mf}{0.5}\PYG{p}{]}\PYG{p}{,}
+    \PYG{p}{]}\PYG{p}{)}
+    \PYG{n}{coords} \PYG{o}{=} \PYG{n}{frac} \PYG{o}{@} \PYG{n}{cell}
+    \PYG{k}{return} \PYG{n}{cell}\PYG{p}{,} \PYG{n}{coords}
+
+
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{make\PYGZus{}zgnr}\PYG{p}{(}\PYG{n}{n\PYGZus{}chains}\PYG{p}{:} \PYG{n+nb}{int}\PYG{p}{,} \PYG{n}{r0}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{1.422}\PYG{p}{,} \PYG{n}{vac\PYGZus{}y}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{16.0}\PYG{p}{,} \PYG{n}{lz}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{15.0}\PYG{p}{)} \PYG{o}{\PYGZhy{}}\PYG{o}{\PYGZgt{}} \PYG{n}{Tuple}\PYG{p}{[}\PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{,} \PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{]}\PYG{p}{:}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+\PYG{l+s+sd}{    Unpassivated N\PYGZhy{}ZGNR (N zigzag chains, 2*N carbon atoms per unit cell).}
+\PYG{l+s+sd}{    Periodic along x (ax = sqrt(3) * r0), width along y, vacuum along y \PYGZam{} z.}
+\PYG{l+s+sd}{    \PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{ax} \PYG{o}{=} \PYG{n}{math}\PYG{o}{.}\PYG{n}{sqrt}\PYG{p}{(}\PYG{l+m+mf}{3.0}\PYG{p}{)} \PYG{o}{*} \PYG{n}{r0}
+    \PYG{n}{coords\PYGZus{}list} \PYG{o}{=} \PYG{p}{[}\PYG{p}{]}
+    \PYG{k}{for} \PYG{n}{k} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{n\PYGZus{}chains}\PYG{p}{)}\PYG{p}{:}
+        \PYG{n}{y0} \PYG{o}{=} \PYG{n}{k} \PYG{o}{*} \PYG{l+m+mf}{1.5} \PYG{o}{*} \PYG{n}{r0}
+        \PYG{n}{y1} \PYG{o}{=} \PYG{n}{y0} \PYG{o}{+} \PYG{l+m+mf}{0.5} \PYG{o}{*} \PYG{n}{r0}
+        \PYG{k}{if} \PYG{n}{k} \PYG{o}{\PYGZpc{}} \PYG{l+m+mi}{2} \PYG{o}{==} \PYG{l+m+mi}{0}\PYG{p}{:}
+            \PYG{n}{coords\PYGZus{}list}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mf}{0.0}\PYG{p}{,} \PYG{n}{y0}\PYG{p}{,} \PYG{n}{lz} \PYG{o}{/} \PYG{l+m+mf}{2.0}\PYG{p}{]}\PYG{p}{)}
+            \PYG{n}{coords\PYGZus{}list}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mf}{0.5} \PYG{o}{*} \PYG{n}{ax}\PYG{p}{,} \PYG{n}{y1}\PYG{p}{,} \PYG{n}{lz} \PYG{o}{/} \PYG{l+m+mf}{2.0}\PYG{p}{]}\PYG{p}{)}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{coords\PYGZus{}list}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mf}{0.5} \PYG{o}{*} \PYG{n}{ax}\PYG{p}{,} \PYG{n}{y0}\PYG{p}{,} \PYG{n}{lz} \PYG{o}{/} \PYG{l+m+mf}{2.0}\PYG{p}{]}\PYG{p}{)}
+            \PYG{n}{coords\PYGZus{}list}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mf}{0.0}\PYG{p}{,} \PYG{n}{y1}\PYG{p}{,} \PYG{n}{lz} \PYG{o}{/} \PYG{l+m+mf}{2.0}\PYG{p}{]}\PYG{p}{)}
+    \PYG{n}{coords} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{array}\PYG{p}{(}\PYG{n}{coords\PYGZus{}list}\PYG{p}{,} \PYG{n}{dtype}\PYG{o}{=}\PYG{n+nb}{float}\PYG{p}{)}
+    \PYG{n}{width} \PYG{o}{=} \PYG{n}{coords}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{max}\PYG{p}{(}\PYG{p}{)} \PYG{o}{\PYGZhy{}} \PYG{n}{coords}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{min}\PYG{p}{(}\PYG{p}{)}
+    \PYG{n}{ly} \PYG{o}{=} \PYG{n}{width} \PYG{o}{+} \PYG{n}{vac\PYGZus{}y}
+    \PYG{c+c1}{\PYGZsh{} Center ribbon along y}
+    \PYG{n}{coords}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o}{+}\PYG{o}{=} \PYG{l+m+mf}{0.5} \PYG{o}{*} \PYG{p}{(}\PYG{n}{ly} \PYG{o}{\PYGZhy{}} \PYG{n}{width}\PYG{p}{)} \PYG{o}{\PYGZhy{}} \PYG{n}{coords}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{min}\PYG{p}{(}\PYG{p}{)}
+    \PYG{n}{cell} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{diag}\PYG{p}{(}\PYG{p}{[}\PYG{n}{ax}\PYG{p}{,} \PYG{n}{ly}\PYG{p}{,} \PYG{n}{lz}\PYG{p}{]}\PYG{p}{)}
+    \PYG{k}{return} \PYG{n}{cell}\PYG{p}{,} \PYG{n}{coords}
+
+
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{make\PYGZus{}agnr}\PYG{p}{(}\PYG{n}{n\PYGZus{}dimers}\PYG{p}{:} \PYG{n+nb}{int}\PYG{p}{,} \PYG{n}{r0}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{1.422}\PYG{p}{,} \PYG{n}{vac\PYGZus{}y}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{16.0}\PYG{p}{,} \PYG{n}{lz}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{15.0}\PYG{p}{)} \PYG{o}{\PYGZhy{}}\PYG{o}{\PYGZgt{}} \PYG{n}{Tuple}\PYG{p}{[}\PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{,} \PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{]}\PYG{p}{:}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+\PYG{l+s+sd}{    Unpassivated N\PYGZhy{}AGNR (N dimer lines, 2*N carbon atoms per unit cell).}
+\PYG{l+s+sd}{    Periodic along x (ax = 3 * r0), width along y, vacuum along y \PYGZam{} z.}
+\PYG{l+s+sd}{    \PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{ax} \PYG{o}{=} \PYG{l+m+mf}{3.0} \PYG{o}{*} \PYG{n}{r0}
+    \PYG{n}{dy} \PYG{o}{=} \PYG{l+m+mf}{0.5} \PYG{o}{*} \PYG{n}{math}\PYG{o}{.}\PYG{n}{sqrt}\PYG{p}{(}\PYG{l+m+mf}{3.0}\PYG{p}{)} \PYG{o}{*} \PYG{n}{r0}
+    \PYG{n}{coords\PYGZus{}list} \PYG{o}{=} \PYG{p}{[}\PYG{p}{]}
+    \PYG{k}{for} \PYG{n}{k} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{n\PYGZus{}dimers}\PYG{p}{)}\PYG{p}{:}
+        \PYG{n}{yk} \PYG{o}{=} \PYG{n}{k} \PYG{o}{*} \PYG{n}{dy}
+        \PYG{k}{if} \PYG{n}{k} \PYG{o}{\PYGZpc{}} \PYG{l+m+mi}{2} \PYG{o}{==} \PYG{l+m+mi}{0}\PYG{p}{:}
+            \PYG{n}{coords\PYGZus{}list}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mf}{0.0}\PYG{p}{,} \PYG{n}{yk}\PYG{p}{,} \PYG{n}{lz} \PYG{o}{/} \PYG{l+m+mf}{2.0}\PYG{p}{]}\PYG{p}{)}
+            \PYG{n}{coords\PYGZus{}list}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{n}{r0}\PYG{p}{,} \PYG{n}{yk}\PYG{p}{,} \PYG{n}{lz} \PYG{o}{/} \PYG{l+m+mf}{2.0}\PYG{p}{]}\PYG{p}{)}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{coords\PYGZus{}list}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mf}{1.5} \PYG{o}{*} \PYG{n}{r0}\PYG{p}{,} \PYG{n}{yk}\PYG{p}{,} \PYG{n}{lz} \PYG{o}{/} \PYG{l+m+mf}{2.0}\PYG{p}{]}\PYG{p}{)}
+            \PYG{n}{coords\PYGZus{}list}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{l+m+mf}{2.5} \PYG{o}{*} \PYG{n}{r0}\PYG{p}{,} \PYG{n}{yk}\PYG{p}{,} \PYG{n}{lz} \PYG{o}{/} \PYG{l+m+mf}{2.0}\PYG{p}{]}\PYG{p}{)}
+    \PYG{n}{coords} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{array}\PYG{p}{(}\PYG{n}{coords\PYGZus{}list}\PYG{p}{,} \PYG{n}{dtype}\PYG{o}{=}\PYG{n+nb}{float}\PYG{p}{)}
+    \PYG{n}{width} \PYG{o}{=} \PYG{n}{coords}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{max}\PYG{p}{(}\PYG{p}{)} \PYG{o}{\PYGZhy{}} \PYG{n}{coords}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{min}\PYG{p}{(}\PYG{p}{)}
+    \PYG{n}{ly} \PYG{o}{=} \PYG{n}{width} \PYG{o}{+} \PYG{n}{vac\PYGZus{}y}
+    \PYG{n}{coords}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o}{+}\PYG{o}{=} \PYG{l+m+mf}{0.5} \PYG{o}{*} \PYG{p}{(}\PYG{n}{ly} \PYG{o}{\PYGZhy{}} \PYG{n}{width}\PYG{p}{)} \PYG{o}{\PYGZhy{}} \PYG{n}{coords}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{min}\PYG{p}{(}\PYG{p}{)}
+    \PYG{n}{cell} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{diag}\PYG{p}{(}\PYG{p}{[}\PYG{n}{ax}\PYG{p}{,} \PYG{n}{ly}\PYG{p}{,} \PYG{n}{lz}\PYG{p}{]}\PYG{p}{)}
+    \PYG{k}{return} \PYG{n}{cell}\PYG{p}{,} \PYG{n}{coords}
+
+
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{write\PYGZus{}pw\PYGZus{}input}\PYG{p}{(}
+    \PYG{n}{filepath}\PYG{p}{:} \PYG{n}{Path}\PYG{p}{,}
+    \PYG{n}{calculation}\PYG{p}{:} \PYG{n+nb}{str}\PYG{p}{,}
+    \PYG{n}{prefix}\PYG{p}{:} \PYG{n+nb}{str}\PYG{p}{,}
+    \PYG{n}{outdir}\PYG{p}{:} \PYG{n+nb}{str}\PYG{p}{,}
+    \PYG{n}{cell}\PYG{p}{:} \PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{,}
+    \PYG{n}{coords}\PYG{p}{:} \PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{,}
+    \PYG{n}{kpts}\PYG{p}{:} \PYG{n}{Tuple}\PYG{p}{[}\PYG{n+nb}{int}\PYG{p}{,} \PYG{n+nb}{int}\PYG{p}{,} \PYG{n+nb}{int}\PYG{p}{]}\PYG{p}{,}
+    \PYG{n}{ecutwfc}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{50.0}\PYG{p}{,}
+    \PYG{n}{ecutrho}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{500.0}\PYG{p}{,}
+    \PYG{n}{degauss}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{0.005}\PYG{p}{,}
+    \PYG{n}{smearing}\PYG{p}{:} \PYG{n+nb}{str} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{mv}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+    \PYG{n}{nspin}\PYG{p}{:} \PYG{n+nb}{int} \PYG{o}{=} \PYG{l+m+mi}{1}\PYG{p}{,}
+    \PYG{n}{cell\PYGZus{}dofree}\PYG{p}{:} \PYG{n}{Optional}\PYG{p}{[}\PYG{n+nb}{str}\PYG{p}{]} \PYG{o}{=} \PYG{k+kc}{None}\PYG{p}{,}
+    \PYG{n}{etot\PYGZus{}conv\PYGZus{}thr}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{1.0e\PYGZhy{}6}\PYG{p}{,}
+    \PYG{n}{forc\PYGZus{}conv\PYGZus{}thr}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{1.0e\PYGZhy{}4}\PYG{p}{,}
+    \PYG{n}{conv\PYGZus{}thr}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{1.0e\PYGZhy{}8}\PYG{p}{,}
+    \PYG{n}{mixing\PYGZus{}beta}\PYG{p}{:} \PYG{n+nb}{float} \PYG{o}{=} \PYG{l+m+mf}{0.4}\PYG{p}{,}
+    \PYG{n}{electron\PYGZus{}maxstep}\PYG{p}{:} \PYG{n+nb}{int} \PYG{o}{=} \PYG{l+m+mi}{150}\PYG{p}{,}
+    \PYG{n}{nstep}\PYG{p}{:} \PYG{n+nb}{int} \PYG{o}{=} \PYG{l+m+mi}{100}\PYG{p}{,}
+    \PYG{n}{fix\PYGZus{}z}\PYG{p}{:} \PYG{n+nb}{bool} \PYG{o}{=} \PYG{k+kc}{True}\PYG{p}{,}
+    \PYG{n}{starting\PYGZus{}magnetization}\PYG{p}{:} \PYG{n}{Optional}\PYG{p}{[}\PYG{n}{Dict}\PYG{p}{[}\PYG{n+nb}{str}\PYG{p}{,} \PYG{n+nb}{float}\PYG{p}{]}\PYG{p}{]} \PYG{o}{=} \PYG{k+kc}{None}\PYG{p}{,}
+    \PYG{n}{species\PYGZus{}labels}\PYG{p}{:} \PYG{n}{Optional}\PYG{p}{[}\PYG{n}{List}\PYG{p}{[}\PYG{n+nb}{str}\PYG{p}{]}\PYG{p}{]} \PYG{o}{=} \PYG{k+kc}{None}\PYG{p}{,}
+    \PYG{n}{ion\PYGZus{}dynamics}\PYG{p}{:} \PYG{n+nb}{str} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{bfgs}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+\PYG{p}{)} \PYG{o}{\PYGZhy{}}\PYG{o}{\PYGZgt{}} \PYG{k+kc}{None}\PYG{p}{:}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Write a Quantum ESPRESSO pw.x input file.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{nat} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{coords}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{species\PYGZus{}labels} \PYG{o+ow}{is} \PYG{k+kc}{None}\PYG{p}{:}
+        \PYG{n}{species\PYGZus{}labels} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{C}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{*} \PYG{n}{nat}
+    \PYG{n}{unique\PYGZus{}species} \PYG{o}{=} \PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{dict}\PYG{o}{.}\PYG{n}{fromkeys}\PYG{p}{(}\PYG{n}{species\PYGZus{}labels}\PYG{p}{)}\PYG{p}{)}
+    \PYG{n}{ntyp} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{unique\PYGZus{}species}\PYG{p}{)}
+
+    \PYG{n}{lines} \PYG{o}{=} \PYG{p}{[}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZam{}CONTROL}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  calculation = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{calculation}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  prefix = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{prefix}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  outdir = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{outdir}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  pseudo\PYGZus{}dir = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{PSEUDO\PYGZus{}DIR}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  disk\PYGZus{}io = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{none}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  tprnfor = .true.}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  tstress = .true.}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  etot\PYGZus{}conv\PYGZus{}thr = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{etot\PYGZus{}conv\PYGZus{}thr}\PYG{l+s+si}{:}\PYG{l+s+s2}{.1e}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  forc\PYGZus{}conv\PYGZus{}thr = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{forc\PYGZus{}conv\PYGZus{}thr}\PYG{l+s+si}{:}\PYG{l+s+s2}{.1e}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  nstep = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{nstep}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZam{}SYSTEM}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  ibrav = 0}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  nat = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{nat}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  ntyp = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{ntyp}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  ecutwfc = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{ecutwfc}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  ecutrho = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{ecutrho}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  occupations = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{smearing}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  smearing = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{smearing}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  degauss = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{degauss}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  nspin = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{nspin}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+    \PYG{p}{]}
+    \PYG{k}{if} \PYG{n}{nspin} \PYG{o}{==} \PYG{l+m+mi}{2} \PYG{o+ow}{and} \PYG{n}{starting\PYGZus{}magnetization}\PYG{p}{:}
+        \PYG{k}{for} \PYG{n}{i}\PYG{p}{,} \PYG{n}{sp} \PYG{o+ow}{in} \PYG{n+nb}{enumerate}\PYG{p}{(}\PYG{n}{unique\PYGZus{}species}\PYG{p}{,} \PYG{n}{start}\PYG{o}{=}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{p}{:}
+            \PYG{k}{if} \PYG{n}{sp} \PYG{o+ow}{in} \PYG{n}{starting\PYGZus{}magnetization}\PYG{p}{:}
+                \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  starting\PYGZus{}magnetization(}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{i}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{) = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{starting\PYGZus{}magnetization}\PYG{p}{[}\PYG{n}{sp}\PYG{p}{]}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{n}{lines} \PYG{o}{+}\PYG{o}{=} \PYG{p}{[}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZam{}ELECTRONS}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  conv\PYGZus{}thr = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{conv\PYGZus{}thr}\PYG{l+s+si}{:}\PYG{l+s+s2}{.1e}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  mixing\PYGZus{}beta = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{mixing\PYGZus{}beta}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  electron\PYGZus{}maxstep = }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{electron\PYGZus{}maxstep}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+    \PYG{p}{]}
+    \PYG{k}{if} \PYG{n}{calculation} \PYG{o+ow}{in} \PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{relax}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{vc\PYGZhy{}relax}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}\PYG{p}{:}
+        \PYG{k}{if} \PYG{n}{ion\PYGZus{}dynamics} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{damp}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:}
+            \PYG{n}{lines} \PYG{o}{+}\PYG{o}{=} \PYG{p}{[}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZam{}IONS}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  ion\PYGZus{}dynamics = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{damp}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  pot\PYGZus{}extrapolation = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{atomic}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  wfc\PYGZus{}extrapolation = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{none}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+            \PYG{p}{]}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{lines} \PYG{o}{+}\PYG{o}{=} \PYG{p}{[}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZam{}IONS}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+                \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  ion\PYGZus{}dynamics = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{ion\PYGZus{}dynamics}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  pot\PYGZus{}extrapolation = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{second\PYGZus{}order}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  wfc\PYGZus{}extrapolation = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{second\PYGZus{}order}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+                \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+            \PYG{p}{]}
+    \PYG{k}{if} \PYG{n}{calculation} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{vc\PYGZhy{}relax}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:}
+        \PYG{n}{lines} \PYG{o}{+}\PYG{o}{=} \PYG{p}{[}
+            \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZam{}CELL}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+            \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  cell\PYGZus{}dynamics = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{bfgs}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+            \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  press = 0.0}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+            \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  press\PYGZus{}conv\PYGZus{}thr = 0.5}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+            \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  cell\PYGZus{}factor = 1.5}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{p}{]}
+        \PYG{k}{if} \PYG{n}{cell\PYGZus{}dofree}\PYG{p}{:}
+            \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  cell\PYGZus{}dofree = }\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{cell\PYGZus{}dofree}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZsq{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+        \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{/}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+    \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{ATOMIC\PYGZus{}SPECIES}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{k}{for} \PYG{n}{sp} \PYG{o+ow}{in} \PYG{n}{unique\PYGZus{}species}\PYG{p}{:}
+        \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{sp}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{C\PYGZus{}MASS}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{PSEUDO\PYGZus{}FILE}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+    \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{CELL\PYGZus{}PARAMETERS (angstrom)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{k}{for} \PYG{n}{row} \PYG{o+ow}{in} \PYG{n}{cell}\PYG{p}{:}
+        \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+    \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{ATOMIC\PYGZus{}POSITIONS (angstrom)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{k}{for} \PYG{n}{sp}\PYG{p}{,} \PYG{n}{pos} \PYG{o+ow}{in} \PYG{n+nb}{zip}\PYG{p}{(}\PYG{n}{species\PYGZus{}labels}\PYG{p}{,} \PYG{n}{coords}\PYG{p}{)}\PYG{p}{:}
+        \PYG{k}{if} \PYG{n}{fix\PYGZus{}z} \PYG{o+ow}{and} \PYG{n}{calculation} \PYG{o+ow}{in} \PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{relax}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{vc\PYGZhy{}relax}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}\PYG{p}{:}
+            \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{sp}\PYG{l+s+si}{:}\PYG{l+s+s2}{\PYGZlt{}3s}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{pos}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{pos}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{pos}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  1 1 0}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{sp}\PYG{l+s+si}{:}\PYG{l+s+s2}{\PYGZlt{}3s}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{pos}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{pos}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{pos}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{16.10f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+    \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{K\PYGZus{}POINTS (automatic)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{n}{lines}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{  }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{kpts}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{kpts}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{kpts}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ 0 0 0}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+    \PYG{n}{filepath}\PYG{o}{.}\PYG{n}{parent}\PYG{o}{.}\PYG{n}{mkdir}\PYG{p}{(}\PYG{n}{parents}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{,} \PYG{n}{exist\PYGZus{}ok}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{)}
+    \PYG{n}{filepath}\PYG{o}{.}\PYG{n}{write\PYGZus{}text}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+se}{\PYGZbs{}n}\PYG{l+s+s2}{\PYGZdq{}}\PYG{o}{.}\PYG{n}{join}\PYG{p}{(}\PYG{n}{lines}\PYG{p}{)} \PYG{o}{+} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+se}{\PYGZbs{}n}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{parse\PYGZus{}pw\PYGZus{}output}\PYG{p}{(}\PYG{n}{filepath}\PYG{p}{:} \PYG{n}{Path}\PYG{p}{)} \PYG{o}{\PYGZhy{}}\PYG{o}{\PYGZgt{}} \PYG{n}{Dict}\PYG{p}{:}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+\PYG{l+s+sd}{    Parse final energy, cell parameters, atomic positions, stress tensor (kbar),}
+\PYG{l+s+sd}{    convergence flags, magnetization, and wall time from a pw.x output file.}
+\PYG{l+s+sd}{    \PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{text} \PYG{o}{=} \PYG{n}{filepath}\PYG{o}{.}\PYG{n}{read\PYGZus{}text}\PYG{p}{(}\PYG{n}{errors}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{replace}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{n}{res}\PYG{p}{:} \PYG{n}{Dict} \PYG{o}{=} \PYG{p}{\PYGZob{}}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{job\PYGZus{}done}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{JOB DONE.}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{text}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{bfgs\PYGZus{}converged}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{bfgs converged}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{text}\PYG{p}{)} \PYG{o+ow}{or} \PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{damped dynamics converged}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{text}\PYG{p}{)} \PYG{o+ow}{or} \PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{End of damped dynamics}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{text}\PYG{p}{)}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{energy\PYGZus{}ry}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{energy\PYGZus{}ev}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{cell\PYGZus{}ang}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{coords\PYGZus{}ang}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{stress\PYGZus{}kbar}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{total\PYGZus{}force}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{total\PYGZus{}mag}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{abs\PYGZus{}mag}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+        \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{wall\PYGZus{}seconds}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:} \PYG{k+kc}{None}\PYG{p}{,}
+    \PYG{p}{\PYGZcb{}}
+
+    \PYG{c+c1}{\PYGZsh{} Final energy (last \PYGZdq{}!    total energy\PYGZdq{} line)}
+    \PYG{n}{energies} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{findall}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{!}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+total energy}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+=}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+Ry}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{text}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{energies}\PYG{p}{:}
+        \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{energy\PYGZus{}ry}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{energies}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{)}
+        \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{energy\PYGZus{}ev}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{energy\PYGZus{}ry}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{*} \PYG{n}{RY\PYGZus{}TO\PYGZus{}EV}
+
+    \PYG{c+c1}{\PYGZsh{} Forces}
+    \PYG{n}{forces} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{findall}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{Total force}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+=}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.]+)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{text}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{forces}\PYG{p}{:}
+        \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{total\PYGZus{}force}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{forces}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{)}
+
+    \PYG{c+c1}{\PYGZsh{} Magnetization}
+    \PYG{n}{tmag} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{findall}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{total magnetization}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+=}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.]+)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{text}\PYG{p}{)}
+    \PYG{n}{amag} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{findall}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{absolute magnetization}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+=}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.]+)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{text}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{tmag}\PYG{p}{:}
+        \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{total\PYGZus{}mag}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{tmag}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{amag}\PYG{p}{:}
+        \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{abs\PYGZus{}mag}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{amag}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{)}
+
+    \PYG{c+c1}{\PYGZsh{} Last stress tensor in kbar}
+    \PYG{n}{stress\PYGZus{}blocks} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{findall}\PYG{p}{(}
+        \PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{total}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+stress}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{(Ry/bohr}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{*}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{*3}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{(kbar}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+P=}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s*[\PYGZhy{}0\PYGZhy{}9.]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s*}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{n}\PYG{l+s+s2}{\PYGZdq{}}
+        \PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s*[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s*}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{n}\PYG{l+s+s2}{\PYGZdq{}}
+        \PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s*[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s*}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{n}\PYG{l+s+s2}{\PYGZdq{}}
+        \PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s*[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+[\PYGZhy{}0\PYGZhy{}9.eE+]+}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([\PYGZhy{}0\PYGZhy{}9.eE+]+)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,}
+        \PYG{n}{text}\PYG{p}{,}
+    \PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{stress\PYGZus{}blocks}\PYG{p}{:}
+        \PYG{n}{vals} \PYG{o}{=} \PYG{p}{[}\PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{x}\PYG{p}{)} \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{stress\PYGZus{}blocks}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{]}
+        \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{stress\PYGZus{}kbar}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{array}\PYG{p}{(}\PYG{n}{vals}\PYG{p}{)}\PYG{o}{.}\PYG{n}{reshape}\PYG{p}{(}\PYG{l+m+mi}{3}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{)}
+
+    \PYG{c+c1}{\PYGZsh{} Parse final coordinates (and cell if vc\PYGZhy{}relax)}
+    \PYG{c+c1}{\PYGZsh{} First get initial cell from \PYGZdq{}celldm(1)\PYGZdq{} or \PYGZdq{}crystal axes\PYGZdq{}}
+    \PYG{n}{lines} \PYG{o}{=} \PYG{n}{text}\PYG{o}{.}\PYG{n}{splitlines}\PYG{p}{(}\PYG{p}{)}
+
+    \PYG{c+c1}{\PYGZsh{} Check for \PYGZdq{}Begin final coordinates\PYGZdq{} block}
+    \PYG{n}{final\PYGZus{}cell} \PYG{o}{=} \PYG{k+kc}{None}
+    \PYG{n}{final\PYGZus{}coords} \PYG{o}{=} \PYG{k+kc}{None}
+    \PYG{k}{for} \PYG{n}{idx}\PYG{p}{,} \PYG{n}{line} \PYG{o+ow}{in} \PYG{n+nb}{enumerate}\PYG{p}{(}\PYG{n}{lines}\PYG{p}{)}\PYG{p}{:}
+        \PYG{k}{if} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{CELL\PYGZus{}PARAMETERS}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{line}\PYG{p}{:}
+            \PYG{n}{unit} \PYG{o}{=} \PYG{n}{line}\PYG{o}{.}\PYG{n}{lower}\PYG{p}{(}\PYG{p}{)}
+            \PYG{n}{mat} \PYG{o}{=} \PYG{p}{[}\PYG{p}{]}
+            \PYG{k}{for} \PYG{n}{j} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{4}\PYG{p}{)}\PYG{p}{:}
+                \PYG{n}{mat}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{x}\PYG{p}{)} \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{lines}\PYG{p}{[}\PYG{n}{idx} \PYG{o}{+} \PYG{n}{j}\PYG{p}{]}\PYG{o}{.}\PYG{n}{split}\PYG{p}{(}\PYG{p}{)}\PYG{p}{[}\PYG{p}{:}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{]}\PYG{p}{)}
+            \PYG{n}{mat} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{array}\PYG{p}{(}\PYG{n}{mat}\PYG{p}{)}
+            \PYG{k}{if} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{bohr}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{unit}\PYG{p}{:}
+                \PYG{n}{mat} \PYG{o}{*}\PYG{o}{=} \PYG{n}{BOHR\PYGZus{}TO\PYGZus{}ANG}
+            \PYG{n}{final\PYGZus{}cell} \PYG{o}{=} \PYG{n}{mat}
+        \PYG{k}{elif} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{ATOMIC\PYGZus{}POSITIONS}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{line}\PYG{p}{:}
+            \PYG{n}{unit} \PYG{o}{=} \PYG{n}{line}\PYG{o}{.}\PYG{n}{lower}\PYG{p}{(}\PYG{p}{)}
+            \PYG{n}{pts} \PYG{o}{=} \PYG{p}{[}\PYG{p}{]}
+            \PYG{n}{j} \PYG{o}{=} \PYG{n}{idx} \PYG{o}{+} \PYG{l+m+mi}{1}
+            \PYG{k}{while} \PYG{n}{j} \PYG{o}{\PYGZlt{}} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{lines}\PYG{p}{)}\PYG{p}{:}
+                \PYG{n}{parts} \PYG{o}{=} \PYG{n}{lines}\PYG{p}{[}\PYG{n}{j}\PYG{p}{]}\PYG{o}{.}\PYG{n}{split}\PYG{p}{(}\PYG{p}{)}
+                \PYG{k}{if} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{parts}\PYG{p}{)} \PYG{o}{\PYGZgt{}}\PYG{o}{=} \PYG{l+m+mi}{4} \PYG{o+ow}{and} \PYG{n}{re}\PYG{o}{.}\PYG{n}{match}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZca{}[A\PYGZhy{}Za\PYGZhy{}z][A\PYGZhy{}Za\PYGZhy{}z0\PYGZhy{}9\PYGZus{}]*\PYGZdl{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{parts}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{p}{)}\PYG{p}{:}
+                    \PYG{k}{try}\PYG{p}{:}
+                        \PYG{n}{pts}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{p}{[}\PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{parts}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{p}{)}\PYG{p}{,} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{parts}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{]}\PYG{p}{)}\PYG{p}{,} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{parts}\PYG{p}{[}\PYG{l+m+mi}{3}\PYG{p}{]}\PYG{p}{)}\PYG{p}{]}\PYG{p}{)}
+                        \PYG{n}{j} \PYG{o}{+}\PYG{o}{=} \PYG{l+m+mi}{1}
+                        \PYG{k}{continue}
+                    \PYG{k}{except} \PYG{n+ne}{ValueError}\PYG{p}{:}
+                        \PYG{k}{break}
+                \PYG{k}{break}
+            \PYG{k}{if} \PYG{n}{pts}\PYG{p}{:}
+                \PYG{n}{arr} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{array}\PYG{p}{(}\PYG{n}{pts}\PYG{p}{)}
+                \PYG{k}{if} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{bohr}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{unit}\PYG{p}{:}
+                    \PYG{n}{arr} \PYG{o}{*}\PYG{o}{=} \PYG{n}{BOHR\PYGZus{}TO\PYGZus{}ANG}
+                \PYG{k}{elif} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{crystal}\PYG{l+s+s2}{\PYGZdq{}} \PYG{o+ow}{in} \PYG{n}{unit} \PYG{o+ow}{and} \PYG{n}{final\PYGZus{}cell} \PYG{o+ow}{is} \PYG{o+ow}{not} \PYG{k+kc}{None}\PYG{p}{:}
+                    \PYG{n}{arr} \PYG{o}{=} \PYG{n}{arr} \PYG{o}{@} \PYG{n}{final\PYGZus{}cell}
+                \PYG{n}{final\PYGZus{}coords} \PYG{o}{=} \PYG{n}{arr}
+
+    \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{cell\PYGZus{}ang}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n}{final\PYGZus{}cell}
+    \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{coords\PYGZus{}ang}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n}{final\PYGZus{}coords}
+
+    \PYG{c+c1}{\PYGZsh{} Parse PWSCF wall time}
+    \PYG{n}{m} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{search}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{PWSCF}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+:}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+.*?CPU}\PYG{l+s+s2}{\PYGZbs{}}\PYG{l+s+s2}{s+([0\PYGZhy{}9.hms ]+)WALL}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{text}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{m}\PYG{p}{:}
+        \PYG{n}{wstr} \PYG{o}{=} \PYG{n}{m}\PYG{o}{.}\PYG{n}{group}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{o}{.}\PYG{n}{strip}\PYG{p}{(}\PYG{p}{)}
+        \PYG{n}{secs} \PYG{o}{=} \PYG{l+m+mf}{0.0}
+        \PYG{n}{mh} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{search}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{([0\PYGZhy{}9.]+)h}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{wstr}\PYG{p}{)}
+        \PYG{n}{mm} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{search}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{([0\PYGZhy{}9.]+)m}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{wstr}\PYG{p}{)}
+        \PYG{n}{ms} \PYG{o}{=} \PYG{n}{re}\PYG{o}{.}\PYG{n}{search}\PYG{p}{(}\PYG{l+s+sa}{r}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{([0\PYGZhy{}9.]+)s}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{n}{wstr}\PYG{p}{)}
+        \PYG{k}{if} \PYG{n}{mh}\PYG{p}{:}
+            \PYG{n}{secs} \PYG{o}{+}\PYG{o}{=} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{mh}\PYG{o}{.}\PYG{n}{group}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{p}{)} \PYG{o}{*} \PYG{l+m+mf}{3600.0}
+        \PYG{k}{if} \PYG{n}{mm}\PYG{p}{:}
+            \PYG{n}{secs} \PYG{o}{+}\PYG{o}{=} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{mm}\PYG{o}{.}\PYG{n}{group}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{p}{)} \PYG{o}{*} \PYG{l+m+mf}{60.0}
+        \PYG{k}{if} \PYG{n}{ms}\PYG{p}{:}
+            \PYG{n}{secs} \PYG{o}{+}\PYG{o}{=} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{ms}\PYG{o}{.}\PYG{n}{group}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{p}{)}
+        \PYG{n}{res}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{wall\PYGZus{}seconds}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{=} \PYG{n}{secs}
+
+    \PYG{k}{return} \PYG{n}{res}
+
+
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{ribbon\PYGZus{}width}\PYG{p}{(}\PYG{n}{coords\PYGZus{}ang}\PYG{p}{:} \PYG{n}{np}\PYG{o}{.}\PYG{n}{ndarray}\PYG{p}{)} \PYG{o}{\PYGZhy{}}\PYG{o}{\PYGZgt{}} \PYG{n+nb}{float}\PYG{p}{:}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Atom\PYGZhy{}to\PYGZhy{}atom width W = y\PYGZus{}max \PYGZhy{} y\PYGZus{}min in Angstrom.\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{k}{return} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{coords\PYGZus{}ang}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{max}\PYG{p}{(}\PYG{p}{)} \PYG{o}{\PYGZhy{}} \PYG{n}{coords\PYGZus{}ang}\PYG{p}{[}\PYG{p}{:}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{min}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}
+
+
+\PYG{k}{if} \PYG{n+nv+vm}{\PYGZus{}\PYGZus{}name\PYGZus{}\PYGZus{}} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{\PYGZus{}\PYGZus{}main\PYGZus{}\PYGZus{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{:}
+    \PYG{k}{for} \PYG{n}{n} \PYG{o+ow}{in} \PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{,} \PYG{l+m+mi}{6}\PYG{p}{,} \PYG{l+m+mi}{8}\PYG{p}{,} \PYG{l+m+mi}{10}\PYG{p}{,} \PYG{l+m+mi}{12}\PYG{p}{,} \PYG{l+m+mi}{20}\PYG{p}{,} \PYG{l+m+mi}{25}\PYG{p}{]}\PYG{p}{:}
+        \PYG{n}{cell}\PYG{p}{,} \PYG{n}{coords} \PYG{o}{=} \PYG{n}{make\PYGZus{}zgnr}\PYG{p}{(}\PYG{n}{n}\PYG{p}{)}
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{ZGNR N=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{n}\PYG{l+s+si}{:}\PYG{l+s+s2}{2d}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{: nat=}\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{coords}\PYG{p}{)}\PYG{l+s+si}{:}\PYG{l+s+s2}{2d}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{, ax=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{cell}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{.3f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ A, W=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{ribbon\PYGZus{}width}\PYG{p}{(}\PYG{n}{coords}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{10}\PYG{l+s+si}{:}\PYG{l+s+s2}{.3f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ nm, Ly=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{cell}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{.2f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ A}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{k}{for} \PYG{n}{n} \PYG{o+ow}{in} \PYG{p}{[}\PYG{l+m+mi}{7}\PYG{p}{,} \PYG{l+m+mi}{9}\PYG{p}{,} \PYG{l+m+mi}{11}\PYG{p}{,} \PYG{l+m+mi}{13}\PYG{p}{,} \PYG{l+m+mi}{17}\PYG{p}{,} \PYG{l+m+mi}{19}\PYG{p}{]}\PYG{p}{:}
+        \PYG{n}{cell}\PYG{p}{,} \PYG{n}{coords} \PYG{o}{=} \PYG{n}{make\PYGZus{}agnr}\PYG{p}{(}\PYG{n}{n}\PYG{p}{)}
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{AGNR N=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{n}\PYG{l+s+si}{:}\PYG{l+s+s2}{2d}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{: nat=}\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{coords}\PYG{p}{)}\PYG{l+s+si}{:}\PYG{l+s+s2}{2d}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{, ax=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{cell}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{.3f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ A, W=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{ribbon\PYGZus{}width}\PYG{p}{(}\PYG{n}{coords}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{10}\PYG{l+s+si}{:}\PYG{l+s+s2}{.3f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ nm, Ly=}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{cell}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{,}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{l+s+si}{:}\PYG{l+s+s2}{.2f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ A}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+\end{MintedVerbatim}

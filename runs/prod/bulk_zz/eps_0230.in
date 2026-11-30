@@ -1,0 +1,53 @@
+&CONTROL
+  calculation = 'vc-relax'
+  prefix = 'bulk_zz_eps_0230'
+  outdir = '/home/darkenis/Programme/Nano_Simulation/runs/prod/bulk_zz/tmp'
+  pseudo_dir = '/home/darkenis/Programme/Nano_Simulation/pseudo'
+  disk_io = 'none'
+  tprnfor = .true.
+  tstress = .true.
+  etot_conv_thr = 2.0e-05
+  forc_conv_thr = 4.0e-04
+  nstep = 35
+/
+&SYSTEM
+  ibrav = 0
+  nat = 4
+  ntyp = 1
+  ecutwfc = 45.0
+  ecutrho = 450.0
+  occupations = 'smearing'
+  smearing = 'mv'
+  degauss = 0.005
+  nspin = 1
+/
+&ELECTRONS
+  conv_thr = 1.0e-08
+  mixing_beta = 0.3
+  electron_maxstep = 200
+/
+&IONS
+  ion_dynamics = 'bfgs'
+  pot_extrapolation = 'second_order'
+  wfc_extrapolation = 'second_order'
+/
+&CELL
+  cell_dynamics = 'bfgs'
+  press = 0.0
+  press_conv_thr = 0.5
+  cell_factor = 1.5
+  cell_dofree = 'x'
+/
+ATOMIC_SPECIES
+  C  12.0107  C.pbe-rrkjus.UPF
+CELL_PARAMETERS (angstrom)
+      4.1627058508      0.0000000000      0.0000000000
+      0.0000000000      3.0256867773      0.0000000000
+      0.0000000000      0.0000000000     10.0000000000
+ATOMIC_POSITIONS (angstrom)
+  C        0.0044242684      0.0000000000      5.0000000000  1 1 0
+  C        1.3831439596      0.0000000000      5.0000000000  1 1 0
+  C        2.0857829846      1.5128433882      5.0000000000  1 1 0
+  C        3.4644918712      1.5128433882      5.0000000000  1 1 0
+K_POINTS (automatic)
+  8 16 1 0 0 0
